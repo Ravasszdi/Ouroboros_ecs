@@ -98,6 +98,10 @@ macro_rules! Ecs_builder {
                         }
                   }
 
+                  pub fn tick(){}
+
+                  pub fn tick_thread(){}
+
             }
 
             /*--- System --- */
