@@ -1,6 +1,6 @@
 #[macro_export]
 macro_rules! Component_Builder {
-    () => {
+    ($SName:ident) => {
         struct Component<T> {
             pub component: Vec<T>,
 
@@ -24,6 +24,14 @@ macro_rules! Component_Builder {
             #[allow(dead_code)]
             pub fn add_void_system(&mut self, system: VoidSystem<T>) {
                 self.system.add_void_system(system)
+            }
+
+            #[allow(dead_code)]
+            pub fn update(self, ecs: &$SName, &delta: &Millisecond) -> Component<T> {
+                Component {
+                    component: self.system.update(ecs, &delta, self.component),
+                    system: self.system,
+                }
             }
         }
     };

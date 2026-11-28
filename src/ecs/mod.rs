@@ -9,6 +9,8 @@ macro_rules! Ecs_builder {
             type ID =  usize;
             type Index =  usize;
 
+
+            //ID Index
             #[allow(dead_code)]
             enum IDex {
                 ID(ID),
@@ -19,7 +21,7 @@ macro_rules! Ecs_builder {
                   id: Component<ID>,
                   $($name: Component<$type>),+,
 
-                  system: Systems<$SName>,
+                  system: Vec<GodSystemTypes>,
             }
 
             struct RefEntity<'a>{
@@ -32,6 +34,18 @@ macro_rules! Ecs_builder {
 
             static mut ID_COUNT : ID = 0;
 
+            pub type GodMutSystem = fn(ecs: $SName) -> $SName;
+            pub type GodVoidSystem = fn(ecs: &$SName);
+
+
+            #[allow(dead_code)]
+            #[derive(Clone)]
+            pub enum GodSystemTypes {
+                GodMutSystem(GodMutSystem),
+                GodVoidSystem(GodVoidSystem),
+            }
+
+
             impl $SName {
 
 
@@ -40,7 +54,7 @@ macro_rules! Ecs_builder {
                               id: Component::new(),
                               $($name: Component::new()),+,
 
-                              system: Systems::new(),
+                              system: Vec::new(),
                         }
                   }
 
@@ -51,12 +65,14 @@ macro_rules! Ecs_builder {
                         }
                   }
 
-                  pub fn add_mut_system(&mut self, system: MutSystem<$SName>){
-                        self.system.add_mut_system(system)
+                  pub fn add_mut_system(&mut self, system: GodMutSystem) {
+                      self.system.push(GodSystemTypes::GodMutSystem(system));
+                      self.system.shrink_to_fit();
                   }
 
-                  pub fn add_void_system(&mut self, system: VoidSystem<$SName>){
-                        self.system.add_void_system(system)
+                  pub fn add_void_system(&mut self, system: GodVoidSystem) {
+                      self.system.push(GodSystemTypes::GodVoidSystem(system));
+                      self.system.shrink_to_fit();
                   }
 
                   #[allow(dead_code)]
@@ -99,19 +115,21 @@ macro_rules! Ecs_builder {
                   }
 
                   #[allow(dead_code)]
-                  fn update(self, delta: &Millisecond) -> $SName {
-                      for sys in &self.system.system {
+                  fn update(self) -> $SName {
+                      let mut ecs = self;
+                      let systems = ecs.system.clone();
+                      for sys in systems {
                           match sys {
-                              SystemTypes::MutSystem(sys) => {
-                                  sys(&self, delta, &self);
+                              GodSystemTypes::GodMutSystem(sys) => {
+                                  ecs = sys(ecs);
                               }
 
-                              SystemTypes::VoidSystem(sys) => {
-                                  sys(&self, delta, &self);
+                              GodSystemTypes::GodVoidSystem(sys) => {
+                                  sys(&ecs);
                               }
                           }
                       }
-                      self
+                      ecs
                   }
 
                   pub fn tick(){}
@@ -126,7 +144,7 @@ macro_rules! Ecs_builder {
 
             /*--- Component ---*/
 
-            Component_Builder!();
+            Component_Builder!($SName);
 
     }
 }
