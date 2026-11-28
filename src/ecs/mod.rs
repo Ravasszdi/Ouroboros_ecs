@@ -45,7 +45,7 @@ macro_rules! Ecs_builder {
                   }
 
                   #[allow(dead_code)]
-                  fn to_ref_entity(&self, id: usize) -> RefEntity{
+                  fn to_ref_entity(&self, id: usize) -> RefEntity<'_>{
                         RefEntity{
                               $($name: &self.$name.component[id]),+
                         }
@@ -96,6 +96,22 @@ macro_rules! Ecs_builder {
                         )+
                         id
                         }
+                  }
+
+                  #[allow(dead_code)]
+                  fn update(self, delta: &Millisecond) -> $SName {
+                      for sys in &self.system.system {
+                          match sys {
+                              SystemTypes::MutSystem(sys) => {
+                                  sys(&self, delta, &self);
+                              }
+
+                              SystemTypes::VoidSystem(sys) => {
+                                  sys(&self, delta, &self);
+                              }
+                          }
+                      }
+                      self
                   }
 
                   pub fn tick(){}

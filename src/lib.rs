@@ -2,18 +2,17 @@ pub mod ecs;
 pub mod macros;
 
 fn main() {
-    /*
-    let mut test = Test::new();
+    let mut ecs = A::new();
 
-    fn asd(_item: Entity, _owned: Test) {
-        println!("Benn van");
+    fn asd(_ecs: &A, _delta: &Millisecond, _component: &A) {
+        println!("Ez benne van!!!!!");
     }
-
-    */
+    ecs.add_void_system(asd);
+    ecs.update(&0.0f64);
 }
 
 Ecs_builder! {
-      Test {
-            a: i64
-      }
+    A {
+        teszt: u64
+    }
 }
