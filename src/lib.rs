@@ -1,5 +1,4 @@
 pub mod ecs;
-pub mod macros;
 
 mod test;
 
