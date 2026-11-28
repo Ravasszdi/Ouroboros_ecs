@@ -19,6 +19,7 @@ macro_rules! Ecs_builder {
                 Index(Index),
             }
 
+            #[allow(dead_code)]
             pub struct $SName{
                   id: Component<ID>,
                   $($name: Component<$type>,)+
