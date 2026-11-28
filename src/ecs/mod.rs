@@ -1,9 +1,11 @@
+#[macro_use]
 pub mod component;
+#[macro_use]
 pub mod system;
 
 #[macro_export]
 macro_rules! Ecs_builder {
-      {$SName:ident {$($name:ident: $type:ty), +}} => {
+      {Components $SName:ident {$($name:ident: $type:ty), +}} => {
 
 
             type ID =  usize;
@@ -19,17 +21,17 @@ macro_rules! Ecs_builder {
 
             pub struct $SName{
                   id: Component<ID>,
-                  $($name: Component<$type>),+,
+                  $($name: Component<$type>,)+
 
                   system: Vec<GodSystemTypes>,
             }
 
             struct RefEntity<'a>{
-                  $(pub $name: &'a $type),+
+                  $(pub $name: &'a $type,)+
             }
 
             struct OwnedEntity{
-                  $(pub $name: $type),+
+                  $(pub $name: $type,)+
             }
 
             static mut ID_COUNT : ID = 0;
@@ -49,10 +51,11 @@ macro_rules! Ecs_builder {
             impl $SName {
 
 
+                #[allow(dead_code)]
                   pub fn new() -> $SName{
                         $SName{
                               id: Component::new(),
-                              $($name: Component::new()),+,
+                              $($name: Component::new(),)+
 
                               system: Vec::new(),
                         }
@@ -61,15 +64,17 @@ macro_rules! Ecs_builder {
                   #[allow(dead_code)]
                   fn to_ref_entity(&self, id: usize) -> RefEntity<'_>{
                         RefEntity{
-                              $($name: &self.$name.component[id]),+
+                              $($name: &self.$name.component[id],)+
                         }
                   }
 
+                  #[allow(dead_code)]
                   pub fn add_mut_system(&mut self, system: GodMutSystem) {
                       self.system.push(GodSystemTypes::GodMutSystem(system));
                       self.system.shrink_to_fit();
                   }
 
+                  #[allow(dead_code)]
                   pub fn add_void_system(&mut self, system: GodVoidSystem) {
                       self.system.push(GodSystemTypes::GodVoidSystem(system));
                       self.system.shrink_to_fit();
@@ -132,8 +137,10 @@ macro_rules! Ecs_builder {
                       ecs
                   }
 
+                  #[allow(dead_code)]
                   pub fn tick(){}
 
+                  #[allow(dead_code)]
                   pub fn tick_thread(){}
 
             }
@@ -147,4 +154,5 @@ macro_rules! Ecs_builder {
             Component_Builder!($SName);
 
     }
+
 }
