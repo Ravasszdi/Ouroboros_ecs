@@ -1,6 +1,16 @@
+use std::time::Instant;
+
 #[test]
 fn base_test() {
     let mut ecs = A::new();
+    let time = Instant::now();
+
+    let a = vec![1, 2, 3, 4];
+    let b = a.clone().into_boxed_slice();
+    let c = a.into_boxed_slice();
+
+    let s = time.elapsed().as_secs_f64() / 1000f64;
+    panic!("millis:{}\nInstant:{:?}", s, time);
 
     fn asd(ecs: A) -> A {
         let mut ecs = ecs;
@@ -13,6 +23,7 @@ fn base_test() {
     }
     ecs.add_mut_system(asd);
     ecs.add_void_system(dsa);
+    ecs = ecs.update();
     ecs.update();
 }
 

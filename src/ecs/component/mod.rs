@@ -1,14 +1,14 @@
 #[macro_export]
 macro_rules! Component_Builder {
     ($SName:ident) => {
-        struct Component<T> {
+        struct Component<T: Clone> {
             pub component: Vec<T>,
 
             //Systems in Component are for updateing not for spawning or destroing
             system: Systems<T>,
         }
 
-        impl<T> Component<T> {
+        impl<T: Clone> Component<T> {
             pub fn new() -> Component<T> {
                 Component {
                     component: Vec::new(),
@@ -27,7 +27,7 @@ macro_rules! Component_Builder {
             }
 
             #[allow(dead_code)]
-            pub fn update(self, ecs: &$SName, &delta: &Millisecond) -> Component<T> {
+            pub fn update(self, ecs: &RawEcs, &delta: &Second) -> Component<T> {
                 Component {
                     component: self.system.update(ecs, &delta, self.component),
                     system: self.system,

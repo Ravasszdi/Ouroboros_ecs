@@ -7,6 +7,7 @@ pub mod system;
 macro_rules! Ecs_builder {
       {Components $SName:ident {$($name:ident: $type:ty), +}} => {
 
+            use std::time::Instant;
 
             type ID =  usize;
             type Index =  usize;
@@ -27,6 +28,14 @@ macro_rules! Ecs_builder {
                   system: Vec<GodSystemTypes>,
             }
 
+
+            #[allow(dead_code)]
+            struct RawEcs {
+                id: Box<[ID]>,
+
+                $($name: Box<[$type]>,)+
+            }
+
             struct RefEntity<'a>{
                   $(pub $name: &'a $type,)+
             }
@@ -36,6 +45,8 @@ macro_rules! Ecs_builder {
             }
 
             static mut ID_COUNT : ID = 0;
+            static mut TIME_ANCOR : Option<Instant> = None;
+            static mut LAST_TICK : Second = 0.0;
 
             pub type GodMutSystem = fn(ecs: $SName) -> $SName;
             pub type GodVoidSystem = fn(ecs: &$SName);
@@ -54,6 +65,11 @@ macro_rules! Ecs_builder {
 
                 #[allow(dead_code)]
                   pub fn new() -> $SName{
+                        unsafe{
+                            TIME_ANCOR = Some(Instant::now());
+                        }
+
+
                         $SName{
                               id: Component::new(),
                               $($name: Component::new(),)+
@@ -139,7 +155,27 @@ macro_rules! Ecs_builder {
                   }
 
                   #[allow(dead_code)]
-                  pub fn tick(){}
+                  pub fn tick(self) -> $SName{
+                      unsafe{
+                          let delta = TIME_ANCOR.unwrap().elapsed().as_secs_f64() - LAST_TICK;
+                          LAST_TICK = TIME_ANCOR.unwrap().elapsed().as_secs_f64();
+
+                      let raw_ecs = RawEcs{
+                          id: self.id.component.clone().into_boxed_slice(),
+                          $($name: self.$name.component.clone().into_boxed_slice(),)+
+                      };
+                      let mut ecs = self;
+                      ecs = ecs.update();
+
+                      $($name = $name.update(&raw_ecs, &delta);)+
+
+                      $SName{
+                          id: ecs.id,
+                          $($name: $name,)+
+                          system: ecs.system,
+                      }
+                      }
+                  }
 
                   #[allow(dead_code)]
                   pub fn tick_thread(){}

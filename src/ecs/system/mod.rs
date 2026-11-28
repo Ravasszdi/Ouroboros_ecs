@@ -1,10 +1,10 @@
 #[macro_export]
 macro_rules! System_Builder {
     ($SName: ident) => {
-        type Millisecond = f64;
+        type Second = f64;
 
-        type MutSystem<T> = fn(ecs: &$SName, delta: &Millisecond, component: &T) -> T;
-        type VoidSystem<T> = fn(ecs: &$SName, delta: &Millisecond, component: &T);
+        type MutSystem<T> = fn(ecs: &RawEcs, delta: &Second, component: &T) -> T;
+        type VoidSystem<T> = fn(ecs: &RawEcs, delta: &Second, component: &T);
 
         #[allow(dead_code)]
         enum SystemTypes<T> {
@@ -32,7 +32,7 @@ macro_rules! System_Builder {
             }
 
             #[allow(dead_code)]
-            pub fn update(&self, ecs: &$SName, delta: &Millisecond, components: Vec<T>) -> Vec<T> {
+            pub fn update(&self, ecs: &RawEcs, delta: &Second, components: Vec<T>) -> Vec<T> {
                 let mut components = components;
                 for sys in &self.system {
                     match sys {
