@@ -79,6 +79,14 @@ macro_rules! Ecs_builder {
                   }
 
                   #[allow(dead_code)]
+                  pub fn init_with(init_system: GodMutSystem)-> $SName{
+                      let mut ecs = $SName::new();
+                      ecs = init_system(ecs);
+
+                      ecs
+                  }
+
+                  #[allow(dead_code)]
                   fn to_ref_entity(&self, id: usize) -> RefEntity<'_>{
                         RefEntity{
                               $($name: &self.$name.component[id],)+
@@ -179,7 +187,7 @@ macro_rules! Ecs_builder {
                   }
 
                   #[allow(dead_code)]
-                  pub fn tick_thread(self)->$SName{
+                  pub unsafe fn tick_thread(self)->$SName{
                       unsafe{
                           use std::thread;
 
