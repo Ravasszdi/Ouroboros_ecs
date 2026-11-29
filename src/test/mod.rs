@@ -1,24 +1,23 @@
-use std::time::Instant;
+use std::thread::{self, JoinHandle};
 
 #[test]
 fn base_test() {
-    let mut ecs = A::new();
-    let time = Instant::now();
+    use std::thread;
+    let mut ecs = World::new();
 
-    let a = vec![1, 2, 3, 4];
-    let b = a.clone().into_boxed_slice();
-    let c = a.into_boxed_slice();
+    let mut handelers: Vec<JoinHandle<_>> = Vec::new();
 
-    let s = time.elapsed().as_secs_f64() / 1000f64;
-    panic!("millis:{}\nInstant:{:?}", s, time);
+    handelers.push(thread::spawn(|| {
+        println!("valami");
+    }));
 
-    fn asd(ecs: A) -> A {
+    fn asd(ecs: World) -> World {
         let mut ecs = ecs;
         ecs.spawn_entity(OwnedEntity { teszt: 16 });
         assert!(true);
         ecs
     }
-    fn dsa(ecs: &A) {
+    fn dsa(ecs: &World) {
         assert!(ecs.teszt.component[0] == 16, "az érték nem megfelelő");
     }
     ecs.add_mut_system(asd);
@@ -28,7 +27,21 @@ fn base_test() {
 }
 
 Ecs_builder! {
-    Components A {
+    Components World {
         teszt: u64
+    }
+}
+
+#[test]
+fn ultra_teszt() {
+    use std::thread;
+
+    let mut handelers: Vec<JoinHandle<_>> = Vec::new();
+
+    handelers.push(thread::spawn(|| -> usize { 1 }));
+
+    for h in handelers {
+        let a = h.join().unwrap();
+        println!("szám: {:?}", a);
     }
 }

@@ -5,7 +5,7 @@ pub mod system;
 
 #[macro_export]
 macro_rules! Ecs_builder {
-      {Components $SName:ident {$($name:ident: $type:ty), +}} => {
+      {Components $SName:ident {$($name:ident: $type:ty),+}} => {
 
             use std::time::Instant;
 
@@ -154,31 +154,60 @@ macro_rules! Ecs_builder {
                       ecs
                   }
 
+                  //az error innen jön!!
                   #[allow(dead_code)]
                   pub fn tick(self) -> $SName{
                       unsafe{
                           let delta = TIME_ANCOR.unwrap().elapsed().as_secs_f64() - LAST_TICK;
                           LAST_TICK = TIME_ANCOR.unwrap().elapsed().as_secs_f64();
 
-                      let raw_ecs = RawEcs{
-                          id: self.id.component.clone().into_boxed_slice(),
-                          $($name: self.$name.component.clone().into_boxed_slice(),)+
-                      };
-                      let mut ecs = self;
-                      ecs = ecs.update();
+                          let raw_ecs = RawEcs{
+                              id: self.id.component.clone().into_boxed_slice(),
+                              $($name: self.$name.component.clone().into_boxed_slice(),)+
+                          };
+                          let mut ecs = self;
+                          ecs = ecs.update();
 
-                      $($name = $name.update(&raw_ecs, &delta);)+
+                          $(let $name = ecs.$name.update(&raw_ecs, &delta);)+
 
-                      $SName{
-                          id: ecs.id,
-                          $($name: $name,)+
-                          system: ecs.system,
-                      }
+                          $SName{
+                              id: ecs.id,
+                              $($name: $name,)+
+                              system: ecs.system,
+                          }
                       }
                   }
 
                   #[allow(dead_code)]
-                  pub fn tick_thread(){}
+                  pub fn tick_thread(self)->$SName{
+                      unsafe{
+                          use std::thread;
+
+                          let delta = TIME_ANCOR.unwrap().elapsed().as_secs_f64() - LAST_TICK;
+                          LAST_TICK = TIME_ANCOR.unwrap().elapsed().as_secs_f64();
+
+                          let mut ecs = self;
+                          ecs = ecs.update();
+
+                          let raw_ecs = RawEcs{
+                              id: ecs.id.component.clone().into_boxed_slice(),
+                              $($name: ecs.$name.component.clone().into_boxed_slice(),)+
+                          };
+
+                          $(
+                          let $name = thread::spawn(move || -> Component<$type> {
+                                                        ecs.$name.update(&raw_ecs, &delta)
+                                                        });
+                          )+
+
+
+                          $SName{
+                              id: ecs.id,
+                              $($name: $name.join().unwrap(),)+
+                              system: ecs.system,
+                          }
+                      }
+                  }
 
             }
 
