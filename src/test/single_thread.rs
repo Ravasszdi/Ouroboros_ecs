@@ -4,7 +4,10 @@ use crate::test::*;
 fn base_test() {
     fn init(ecs: World) -> World {
         let mut ecs = ecs;
-        ecs.spawn_entity(OwnedEntity { teszt: 15 });
+        ecs.spawn_entity(OwnedEntity {
+            teszt: 15,
+            teszt2: 10f64,
+        });
         assert!(true);
         ecs
     }

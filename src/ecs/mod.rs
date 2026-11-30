@@ -30,6 +30,7 @@ macro_rules! Ecs_builder {
 
 
             #[allow(dead_code)]
+            #[derive(Clone)]
             struct RawEcs {
                 id: Box<[ID]>,
 
@@ -186,6 +187,8 @@ macro_rules! Ecs_builder {
                       }
                   }
 
+
+                  /*
                   #[allow(dead_code)]
                   pub unsafe fn tick_thread(self)->$SName{
                       unsafe{
@@ -208,7 +211,6 @@ macro_rules! Ecs_builder {
                                                         });
                           )+
 
-
                           $SName{
                               id: ecs.id,
                               $($name: $name.join().unwrap(),)+
@@ -216,6 +218,7 @@ macro_rules! Ecs_builder {
                           }
                       }
                   }
+                  */
 
             }
 
