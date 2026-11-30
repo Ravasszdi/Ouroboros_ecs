@@ -12,12 +12,12 @@ fn base_test() {
         ecs
     }
 
-    fn teszt_system(_ecs: &RawEcs, _delta: &Second, component: &u64) -> u64 {
-        component + 1
+    fn teszt_system(ecs: &RawEcs, _delta: &Second, id: ID) -> u64 {
+        ecs.teszt[id] + 1
     }
 
-    fn teszt_system_verifier(_ecs: &RawEcs, _delta: &Second, component: &u64) {
-        assert!(*component == 16, "A system nem jó sorrendben fut le!");
+    fn teszt_system_verifier(ecs: &RawEcs, _delta: &Second, id: ID) {
+        assert!(ecs.teszt[id] == 16, "A system nem jó sorrendben fut le!");
     }
 
     let mut ecs = World::init_with(init);

@@ -177,10 +177,12 @@ macro_rules! Ecs_builder {
                           let mut ecs = self;
                           ecs = ecs.update();
 
+                          let id = ecs.id.update(&raw_ecs, &delta);
+
                           $(let $name = ecs.$name.update(&raw_ecs, &delta);)+
 
                           $SName{
-                              id: ecs.id,
+                              id: id,
                               $($name: $name,)+
                               system: ecs.system,
                           }

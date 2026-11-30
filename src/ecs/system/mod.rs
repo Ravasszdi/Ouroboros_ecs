@@ -3,13 +3,13 @@ macro_rules! System_Builder {
     ($SName: ident) => {
         type Second = f64;
 
-        type MutSystem<T> = fn(ecs: &RawEcs, delta: &Second, component: &T) -> T;
-        type VoidSystem<T> = fn(ecs: &RawEcs, delta: &Second, component: &T);
+        type MutSystem<T> = fn(ecs: &RawEcs, delta: &Second, id: ID) -> T;
+        type VoidSystem = fn(ecs: &RawEcs, delta: &Second, id: ID);
 
         #[allow(dead_code)]
         enum SystemTypes<T> {
             MutSystem(MutSystem<T>),
-            VoidSystem(VoidSystem<T>),
+            VoidSystem(VoidSystem),
         }
 
         struct Systems<T> {
@@ -26,7 +26,7 @@ macro_rules! System_Builder {
                 self.system.shrink_to_fit();
             }
 
-            pub fn add_void_system(&mut self, system: VoidSystem<T>) {
+            pub fn add_void_system(&mut self, system: VoidSystem) {
                 self.system.push(SystemTypes::VoidSystem(system));
                 self.system.shrink_to_fit();
             }
@@ -40,16 +40,16 @@ macro_rules! System_Builder {
                             let mut new_components = Vec::new();
                             new_components.reserve(components.len());
 
-                            for component in &components {
-                                new_components.push(sys(ecs, delta, component));
+                            for id in &ecs.id {
+                                new_components.push(sys(ecs, delta, *id));
                             }
 
                             components = new_components;
                         }
 
                         SystemTypes::VoidSystem(sys) => {
-                            for component in &components {
-                                sys(ecs, delta, component);
+                            for id in &ecs.id {
+                                sys(ecs, delta, *id);
                             }
                         }
                     }
