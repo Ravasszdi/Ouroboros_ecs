@@ -22,7 +22,7 @@ macro_rules! Component_Builder {
             }
 
             #[allow(dead_code)]
-            pub fn add_void_system(&mut self, system: VoidSystem<T>) {
+            pub fn add_void_system(&mut self, system: VoidSystem) {
                 self.system.add_void_system(system)
             }
 
