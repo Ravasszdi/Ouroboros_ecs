@@ -229,6 +229,14 @@ macro_rules! Ecs_builder {
 
             }
 
+            impl RawEcs {
+                #[allow(dead_code)]
+                pub fn id_to_index(&self,id:&ID) -> Result<Index, usize>{
+                    self.id.binary_search(id)
+                }
+
+            }
+
             /*--- System --- */
 
             System_Builder!($SName);
