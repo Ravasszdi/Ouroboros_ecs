@@ -222,6 +222,11 @@ macro_rules! Ecs_builder {
                   }
                   */
 
+                  #[allow(dead_code)]
+                  pub fn id_to_index(&self,id:&ID) -> Result<Index, usize>{
+                      self.id.component.binary_search(id)
+                  }
+
             }
 
             /*--- System --- */
