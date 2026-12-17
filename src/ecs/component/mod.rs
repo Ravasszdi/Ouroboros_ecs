@@ -1,38 +1,45 @@
-#[macro_export]
-macro_rules! Component_Builder {
-    ($SName:ident) => {
-        struct Component<T: Clone> {
-            pub component: Vec<T>,
+use crate::ecs::{Enumerator, ID, INDEX, Strukt};
 
-            //Systems in Component are for updateing not for spawning or destroing
-            system: Systems<T>,
+/// Ez egy SOA(Struct Of Array) implementáció.
+///
+pub struct Component {
+    id: Vec<ID>,
+    literal: Vec<usize>,
+    string: Vec<Box<str>>,
+    strukt: Vec<Strukt>,
+    enumerator: Vec<Enumerator>,
+}
+
+impl Component {
+    pub fn new() -> Self {
+        Self {
+            id: Vec::new(),
+            literal: Vec::new(),
+            string: Vec::new(),
+            strukt: Vec::new(),
+            enumerator: Vec::new(),
         }
+    }
 
-        impl<T: Clone> Component<T> {
-            pub fn new() -> Component<T> {
-                Component {
-                    component: Vec::new(),
-                    system: Systems::new(),
-                }
-            }
-
-            #[allow(dead_code)]
-            pub fn add_mut_system(&mut self, system: MutSystem<T>) {
-                self.system.add_mut_system(system)
-            }
-
-            #[allow(dead_code)]
-            pub fn add_void_system(&mut self, system: VoidSystem) {
-                self.system.add_void_system(system)
-            }
-
-            #[allow(dead_code)]
-            pub fn update(self, ecs: &RawEcs, &delta: &Second) -> Component<T> {
-                Component {
-                    component: self.system.update(ecs, &delta, self.component),
-                    system: self.system,
-                }
-            }
+    pub fn spawn(
+        &mut self,
+        id: ID,
+        literal: usize,
+        string: Box<str>,
+        strukt: Strukt,
+        enumerator: Enumerator,
+    ) -> Result<(), ()> {
+        if self.id.contains(&id) {
+            return Err(());
         }
-    };
+        self.id.push(id);
+        self.literal.push(literal);
+        self.string.push(string);
+        self.strukt.push(strukt);
+        Ok(())
+    }
+
+    pub fn id_to_index(&self, id: ID) -> Result<INDEX, ()> {
+        todo!()
+    }
 }
