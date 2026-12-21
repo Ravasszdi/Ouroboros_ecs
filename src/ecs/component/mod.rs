@@ -2,6 +2,7 @@ use crate::ecs::{Enumerator, ID, INDEX, Strukt};
 
 /// Ez egy SOA(Struct Of Array) implementáció.
 ///
+#[allow(dead_code)]
 pub struct Component {
     id: Vec<ID>,
     literal: Vec<usize>,
@@ -11,6 +12,7 @@ pub struct Component {
 }
 
 impl Component {
+    #[allow(dead_code)]
     pub fn new() -> Self {
         Self {
             id: Vec::new(),
@@ -21,6 +23,7 @@ impl Component {
         }
     }
 
+    #[allow(dead_code)]
     pub fn spawn(
         &mut self,
         id: ID,
@@ -36,10 +39,19 @@ impl Component {
         self.literal.push(literal);
         self.string.push(string);
         self.strukt.push(strukt);
+        self.enumerator.push(enumerator);
         Ok(())
     }
 
-    pub fn id_to_index(&self, id: ID) -> Result<INDEX, ()> {
-        todo!()
+    #[allow(dead_code)]
+    pub fn id_to_index(&self, id: ID) -> Option<INDEX> {
+        let mut i: usize = 0;
+        while i < self.id.len() && !(self.id[i] == id) {
+            i += 1;
+        }
+        if i >= self.id.len() {
+            return None;
+        }
+        Some(i)
     }
 }
