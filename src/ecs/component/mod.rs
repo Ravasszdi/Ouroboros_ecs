@@ -1,7 +1,13 @@
-use crate::ecs::{Enumerator, ID, INDEX, Strukt};
+use crate::ecs::{
+    Enumerator, ID, INDEX, RefECS, Strukt,
+    system::{
+        MutSystem,
+        Systems::{self},
+        VoidSystem,
+    },
+};
 
 /// Ez egy SOA(Struct Of Array) implementáció.
-///
 #[allow(dead_code)]
 pub struct Component {
     id: Vec<ID>,
@@ -9,6 +15,8 @@ pub struct Component {
     string: Vec<Box<str>>,
     strukt: Vec<Strukt>,
     enumerator: Vec<Enumerator>,
+    func: Vec<fn()>,
+    systems: Vec<Systems<Self>>,
 }
 
 impl Component {
@@ -20,9 +28,12 @@ impl Component {
             string: Vec::new(),
             strukt: Vec::new(),
             enumerator: Vec::new(),
+            func: Vec::new(),
+            systems: Vec::new(),
         }
     }
 
+    /// Készít egy `Record`-ot
     #[allow(dead_code)]
     pub fn spawn(
         &mut self,
@@ -31,6 +42,7 @@ impl Component {
         string: Box<str>,
         strukt: Strukt,
         enumerator: Enumerator,
+        func: fn(),
     ) -> Result<(), ()> {
         if self.id.contains(&id) {
             return Err(());
@@ -40,9 +52,28 @@ impl Component {
         self.string.push(string);
         self.strukt.push(strukt);
         self.enumerator.push(enumerator);
+        self.func.push(func);
         Ok(())
     }
 
+    /// Elpusztít egy `Record`-ot
+    #[allow(dead_code)]
+    pub fn destroy(&mut self, id: ID) {
+        let index: usize;
+        match self.id_to_index(id) {
+            Some(i) => index = i,
+            None => return,
+        }
+
+        self.id.swap_remove(index);
+        self.literal.swap_remove(index);
+        self.string.swap_remove(index);
+        self.strukt.swap_remove(index);
+        self.enumerator.swap_remove(index);
+        self.func.swap_remove(index);
+    }
+
+    /// megkeresi az adott `id`-nak a `index`-ét, ha nemtalál akkor egy `None`-t ad vissza
     #[allow(dead_code)]
     pub fn id_to_index(&self, id: ID) -> Option<INDEX> {
         let mut i: usize = 0;
@@ -54,4 +85,62 @@ impl Component {
         }
         Some(i)
     }
+
+    #[allow(dead_code)]
+    pub fn add_mut_system(&mut self, system: MutSystem<Self>) {
+        self.systems.push(Systems::MutSystem(system));
+    }
+
+    #[allow(dead_code)]
+    pub fn add_void_system(&mut self, system: VoidSystem) {
+        self.systems.push(Systems::VoidSystem(system));
+    }
+
+    /// frissíti a `Component`-eket a `System`-ekkel
+    #[allow(dead_code)]
+    pub fn update(mut self, ecs: RefECS) -> Self {
+        if self.systems.len() == 0 {
+            return self;
+        }
+        unsafe {
+            let mut component: *mut Self = &mut self;
+            for system in self.systems.as_slice() {
+                match system {
+                    Systems::MutSystem(system) => {
+                        component = &mut system(&(*component), &ecs);
+                    }
+                    Systems::VoidSystem(system) => {
+                        system(&ecs);
+                    }
+                }
+            }
+        }
+        return self;
+    }
+
+    /// Átalakítja a `Component`-et `RefComp`-á
+    #[allow(dead_code)]
+    pub fn into_refcomp(&self) -> Result<RefComp<'_>, ()> {
+        if self.id.is_empty() {
+            return Err(());
+        }
+        Ok(RefComp {
+            id: self.id.as_slice(),
+            literal: self.literal.as_slice(),
+            string: self.string.as_slice(),
+            strukt: self.strukt.as_slice(),
+            enumerator: self.enumerator.as_slice(),
+            func: self.func.as_slice(),
+        })
+    }
+}
+
+#[allow(dead_code)]
+pub struct RefComp<'a> {
+    pub id: &'a [ID],
+    pub literal: &'a [usize],
+    pub string: &'a [Box<str>],
+    pub strukt: &'a [Strukt],
+    pub enumerator: &'a [Enumerator],
+    pub func: &'a [fn()],
 }
