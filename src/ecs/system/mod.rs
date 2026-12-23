@@ -2,7 +2,7 @@ use crate::ecs::{ECS, RefECS};
 
 /// A `godMutSystem` az egész rendszert tudja változtatni
 #[allow(dead_code)]
-pub type GodMutSystem = fn(ecs: ECS) -> ECS;
+pub type GodMutSystem = fn(ecs: &mut ECS);
 
 /// A `godVoidSystem` az egész rendszerre van rálátása, de nem tud semmit válltoztatni,
 /// a 'godMutSystem'-ek mellet futle
@@ -11,7 +11,7 @@ pub type GodVoidSystem = fn(ecs: &ECS);
 
 /// A `mutSystem` egy `Component`-et tud változtatni
 #[allow(dead_code)]
-pub type MutSystem<C> = fn(comp: &C, ecs: &RefECS) -> C;
+pub type MutSystem<C> = fn(comp: &mut C, ecs: &RefECS);
 #[allow(dead_code)]
 pub type VoidSystem = fn(ecs: &RefECS);
 

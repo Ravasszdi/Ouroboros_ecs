@@ -12,7 +12,7 @@ use crate::ecs::{
 pub struct Component {
     id: Vec<ID>,
     literal: Vec<usize>,
-    string: Vec<Box<str>>,
+    string: Vec<Box<[char]>>,
     strukt: Vec<Strukt>,
     enumerator: Vec<Enumerator>,
     func: Vec<fn()>,
@@ -39,7 +39,7 @@ impl Component {
         &mut self,
         id: ID,
         literal: usize,
-        string: Box<str>,
+        string: Box<[char]>,
         strukt: Strukt,
         enumerator: Enumerator,
         func: fn(),
@@ -89,25 +89,32 @@ impl Component {
     #[allow(dead_code)]
     pub fn add_mut_system(&mut self, system: MutSystem<Self>) {
         self.systems.push(Systems::MutSystem(system));
+        // futás időben nem bölcs ötlet systemet hozzá adni a rendszerhez vagyis nem probléma
+        self.systems.shrink_to_fit();
     }
 
     #[allow(dead_code)]
     pub fn add_void_system(&mut self, system: VoidSystem) {
         self.systems.push(Systems::VoidSystem(system));
+        // futás időben nem bölcs ötlet systemet hozzá adni a rendszerhez vagyis nem probléma
+        self.systems.shrink_to_fit();
     }
 
     /// frissíti a `Component`-eket a `System`-ekkel
+    ///
+    /// > **!!!HACK!!!**
     #[allow(dead_code)]
-    pub fn update(mut self, ecs: RefECS) -> Self {
+    pub fn update(&mut self, ecs: RefECS) {
         if self.systems.len() == 0 {
-            return self;
+            return;
         }
         unsafe {
-            let mut component: *mut Self = &mut self;
-            for system in self.systems.as_slice() {
+            // HACK --- idéglenes, nem jó ötlet raw pointerekkel szórakozni de addig amedig nem futtatok több systemet párhuzamosan nme kéne hogy probléma legyen
+            let systems: *const [Systems<_>] = self.systems.as_slice();
+            for system in (*systems).iter() {
                 match system {
                     Systems::MutSystem(system) => {
-                        component = &mut system(&(*component), &ecs);
+                        system(self, &ecs);
                     }
                     Systems::VoidSystem(system) => {
                         system(&ecs);
@@ -115,31 +122,28 @@ impl Component {
                 }
             }
         }
-        return self;
     }
 
     /// Átalakítja a `Component`-et `RefComp`-á
     #[allow(dead_code)]
-    pub fn into_refcomp(&self) -> Result<RefComp<'_>, ()> {
-        if self.id.is_empty() {
-            return Err(());
-        }
-        Ok(RefComp {
+    pub fn into_refcomp(&self) -> RefComp<'_> {
+        RefComp {
             id: self.id.as_slice(),
             literal: self.literal.as_slice(),
             string: self.string.as_slice(),
             strukt: self.strukt.as_slice(),
             enumerator: self.enumerator.as_slice(),
             func: self.func.as_slice(),
-        })
+        }
     }
 }
 
 #[allow(dead_code)]
+#[derive(Clone, Copy)]
 pub struct RefComp<'a> {
     pub id: &'a [ID],
     pub literal: &'a [usize],
-    pub string: &'a [Box<str>],
+    pub string: &'a [Box<[char]>],
     pub strukt: &'a [Strukt],
     pub enumerator: &'a [Enumerator],
     pub func: &'a [fn()],
