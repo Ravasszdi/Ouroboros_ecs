@@ -48,14 +48,14 @@ fn new_ecs_test() {
     fn test(ecs: &ECS) {
         let ref_ecs = ecs.into_refecs();
         assert!(
-            ref_ecs.component1.id.len() != 3,
+            ref_ecs.component1.id.len() == 3,
             "nem megfelelően lehet hozzá adni Recordokat"
         );
         let mut i: usize = 0;
         while i < 3 {
             assert!(
                 ref_ecs.component1.literal[i] == i + 1,
-                "nem megfelelő sorrend"
+                "nem megfelelő sorrend/adat"
             );
             i += 1;
         }
